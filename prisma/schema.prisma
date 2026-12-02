@@ -1,0 +1,90 @@
+// AIZEN — Assistant intelligent modulaire
+// Prisma schema (SQLite) : audit chaîné, historique, permissions, plugins.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  ts        DateTime @default(now())
+  level     String   @default("info")
+  action    String
+  details   String
+  hash      String   @unique
+  prevHash  String   @default("")
+
+  @@index([action])
+  @@index([ts])
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  ts        DateTime @default(now())
+  model     String
+  prompt    String
+  response  String
+  tokensIn  Int      @default(0)
+  tokensOut Int      @default(0)
+  elapsedMs Int      @default(0)
+
+  @@index([ts])
+}
+
+model TaskRun {
+  id        Int      @id @default(autoincrement())
+  ts        DateTime @default(now())
+  task      String
+  params    String
+  success   Boolean
+  output    String
+  error     String?
+  elapsedMs Int      @default(0)
+
+  @@index([ts])
+  @@index([task])
+}
+
+model Permission {
+  id       Int    @id @default(autoincrement())
+  action   String @unique
+  policy   String @default("allow")
+  source   String @default("user")
+  updatedAt DateTime @default(now())
+}
+
+model Plugin {
+  id      Int    @id @default(autoincrement())
+  name    String @unique
+  version String @default("1.0.0")
+  enabled Boolean @default(true)
+  models  String @default("[]")
+  tasks   String @default("[]")
+  source  String @default("builtin")
+  createdAt DateTime @default(now())
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  title     String   @default("Nouvelle session")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages  ChatMessageSession[]
+}
+
+model ChatMessageSession {
+  id        Int      @id @default(autoincrement())
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String
+  content   String
+  model     String?
+  ts        DateTime @default(now())
+
+  @@index([sessionId])
+}
