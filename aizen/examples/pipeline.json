@@ -1,0 +1,9 @@
+{
+  "name": "Projet AIZEN",
+  "version": "1.0.0",
+  "description": "Assistant intelligent modulaire",
+  "tasks": [
+    {"name": "summarize", "params": {"path": "README.md"}},
+    {"name": "extract_keywords", "params": {"text": "AIZEN est un assistant IA modulaire"}}
+  ]
+}
